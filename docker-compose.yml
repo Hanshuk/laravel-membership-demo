@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      QUEUE_CONNECTION: database
+      DEMO_WEBHOOK_SECRET: change-me-in-real-use
+    volumes:
+      - ./database:/var/www/html/database
+
+  queue:
+    build: .
+    command: php artisan queue:work --tries=3
+    environment:
+      QUEUE_CONNECTION: database
+    volumes:
+      - ./database:/var/www/html/database
+    depends_on:
+      - app
